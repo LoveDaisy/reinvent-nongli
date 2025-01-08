@@ -31,16 +31,8 @@ fig.Position(1) = 300;
 fig.Position(3:4) = Config.FIG_SIZE;
 ax = axes(fig, 'Position', [0.07, 0.1, 0.9, 0.85]);
 ax.NextPlot = 'add';
-[~, dt, alt] = plot_sun_transit(ax, sun_rts_data, [datetime('2020-07-01'), datetime('2024-01-01')]);
-
-[valley_val, valley_idx] = findpeaks(-alt);
-valley_val = -valley_val;
-valley_dt = dt(valley_idx);
-plot(ax, valley_dt, valley_val, 'o', 'MarkerSize', 8, 'MarkerFaceColor', Config.COLOR_PALETTE(2, :), ...
-    'MarkerEdgeColor', 'none', 'LineWidth', 1.2);
-
-ant_options = {'OffsetArrow', 13, 'OffsetText', 15.5, 'textformatfunc', @(x,y)sprintf('%d days', round(days(diff(x))))};
-annotate_line_segment(ax, valley_dt, valley_val, ant_options{:});
+[~, dt, alt] = plot_sun_transit(ax, sun_rts_data, [datetime('2020-07-01'), datetime('2024-01-01')], ...
+    'ShowValleys', true, 'ShowValleyIntervals', true);
 
 if config.export_image
     saveas(fig, '../img/sun_transit_valleys_3years.png');
@@ -53,28 +45,14 @@ fig.Position(3:4) = Config.get_figure_size(2);
 ax1 = axes(fig, 'Position', [0.07, 0.56, 0.9, 0.40]);
 ax2 = axes(fig, 'Position', [0.07, 0.08, 0.9, 0.40]);
 
-[~, dt1, alt1] = plot_sun_transit(ax1, sun_rts_data, [datetime('2020-07-01'), datetime('2024-07-01')]);
-[~, dt2, alt2] = plot_sun_transit(ax2, sun_rts_data, [datetime('2015-10-10'), datetime('2025-01-01')]);
+[~, dt1, alt1] = plot_sun_transit(ax1, sun_rts_data, [datetime('2020-07-01'), datetime('2024-07-01')], ...
+    'ShowValleys', true, 'ShowValleyIntervals', true, 'OffsetArrow', 28, 'OffsetText', 33);
+[~, dt2, alt2] = plot_sun_transit(ax2, sun_rts_data, [datetime('2015-10-10'), datetime('2025-01-01')], ...
+    'ShowValleys', true, 'ShowValleyIntervals', true, 'OffsetArrow', 28, 'OffsetText', 33);
 configure_zoom_range([ax1, ax2]);
 ax1.XLabel.String = [];
 
 ant_options = {'OffsetArrow', 16, 'OffsetText', 18, 'textformatfunc', @(x,y)sprintf('%d days', round(days(diff(x))))};
-
-[valley_val, valley_idx] = findpeaks(-alt1);
-valley_val = -valley_val;
-valley_dt = dt1(valley_idx);
-ax1.NextPlot = 'add';
-plot(ax1, valley_dt, valley_val, 'o', 'MarkerSize', 8, 'MarkerFaceColor', Config.COLOR_PALETTE(2, :), ...
-    'MarkerEdgeColor', 'none', 'LineWidth', 1.2);
-annotate_line_segment(ax1, valley_dt, valley_val, ant_options{:});
-
-[valley_val, valley_idx] = findpeaks(-alt2);
-valley_val = -valley_val;
-valley_dt = dt2(valley_idx);
-ax2.NextPlot = 'add';
-plot(ax2, valley_dt, valley_val, 'o', 'MarkerSize', 8, 'MarkerFaceColor', Config.COLOR_PALETTE(2, :), ...
-    'MarkerEdgeColor', 'none', 'LineWidth', 1.2);
-annotate_line_segment(ax2, valley_dt, valley_val, ant_options{:});
 
 if config.export_image
     saveas(fig, '../img/sun_transit_valleys_10years.png');
