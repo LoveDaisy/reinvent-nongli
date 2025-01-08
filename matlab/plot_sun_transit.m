@@ -1,9 +1,4 @@
-function [h_line, select_dt, select_alt] = plot_sun_transit(ax, dt_range)
-% Read data and preprocess
-fprintf('Reading data...');
-sun_rts_data = read_data('RTS');
-fprintf('done.\n');
-
+function [h_line, select_dt, select_alt] = plot_sun_transit(ax, sun_rts_data, dt_range)
 data_mask = sun_rts_data.Transit >= dt_range(1) & sun_rts_data.Transit < dt_range(2);
 select_dt = sun_rts_data.Transit(data_mask);
 select_alt = sun_rts_data.Altitude(data_mask);

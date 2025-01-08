@@ -1,8 +1,8 @@
-function [h_line, select_dt, select_alt] = plot_sun_altitude(ax, dt_range)
-% Read data and preprocess
-fprintf('Reading data...');
-sun_data = read_data('ephemeris-sun-Az_Alt');
-fprintf('done.\n');
+function [h_line, select_dt, select_alt] = plot_sun_altitude(ax, sun_data, dt_range)
+% INPUTS
+%   ax:             axis object
+%   sun_data:       sun data table, which is exported from stellarium
+%   dt_range:       datetime range
 
 data_mask = sun_data.("Date and Time") >= dt_range(1) & sun_data.("Date and Time") < dt_range(2);
 select_dt = sun_data.("Date and Time")(data_mask);
