@@ -1,4 +1,4 @@
-function configure_zoom_range(ax_list)
+function annotate_zoom_range(ax_list)
 ax_num = length(ax_list);
 % Find out the x_lim range for all axes
 x_lims = repmat(ax_list(1).XLim, ax_num, 1);

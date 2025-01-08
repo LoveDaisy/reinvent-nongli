@@ -96,8 +96,8 @@ ax_full.GridLineStyle = '--';
 ylabel(ax_full, 'Sun altitude (degree)', 'FontSize', Config.AX_LBL_FONTSIZE);
 xlabel(ax_full, 'Time', 'FontSize', Config.AX_LBL_FONTSIZE);
 
-configure_zoom_range([ax1, ax_full]);
-configure_zoom_range([ax2, ax_full]);
+annotate_zoom_range([ax1, ax_full]);
+annotate_zoom_range([ax2, ax_full]);
 ax1.XAxisLocation = 'top';
 ax2.XAxisLocation = 'top';
 
@@ -117,34 +117,21 @@ fig = figure(4); clf;
 fig.Position(1) = 650;
 fig.Position(3:4) = Config.FIG_SIZE;
 ax = axes(fig, 'Position', [0.07, 0.1, 0.9, 0.85]);
-ax.NextPlot = 'add';
+ax_inset = axes(fig, 'Position', [0.12, 0.32, 0.46, 0.6]);
 
-[fft_spectrum_power, fft_periods] = compute_fft_spectrum(data_x, data_y);
-[y_fft, idx] = max(fft_spectrum_power);
-T_fft = fft_periods(idx);
-h_fft_basic = plot(ax, fft_periods, fft_spectrum_power, Config.REGULAR_LINE_STYLE{:});
-h_fft_basic.Marker = 'o';
-h_fft_basic.MarkerSize = 4;
-
-% Reference
-h_ref = plot(ax, [1,1]*ref_period, ax.YLim, 'k--', 'LineWidth', 1.2);
+[T_fft, y_fft, h_fft_basic, h_ref] = plot_spectrum([ax, ax_inset], data_x, data_y, 'Reference', ref_period);
+h_fft_basic{1}.Marker = 'o';
+h_fft_basic{1}.MarkerSize = 4;
 
 set(ax, Config.AX_BASE_STYLE{:});
 ax.XScale = 'log';
 xlabel('Period (days)', 'FontSize', Config.AX_LBL_FONTSIZE);
-legend(ax, [h_fft_basic, h_ref], ...
+legend(ax, [h_fft_basic{1}, h_ref{2}], ...
     {'FFT', 'True Value'}, ...
     'Location', 'best', 'FontSize', Config.AX_LGD_FONTSIZE);
 
-% Add a inset
-ax_inset = axes(fig, 'Position', [0.12, 0.32, 0.46, 0.6]);
-ax_inset.NextPlot = 'add';
-h_inset_fft = plot(ax_inset, fft_periods, fft_spectrum_power, Config.REGULAR_LINE_STYLE{:});
-h_inset_fft.Marker = 'o';
-h_inset_fft.MarkerSize = 5;
-
-% Reference
-plot([1,1]*ref_period, ax.YLim, 'k--', 'LineWidth', 1.2);
+h_fft_basic{2}.Marker = 'o';
+h_fft_basic{2}.MarkerSize = 5;
 
 set(ax_inset, Config.AX_BASE_STYLE{:});
 ax_inset.YTick = [];
@@ -163,45 +150,30 @@ fig = figure(5); clf;
 fig.Position(1) = 850;
 fig.Position(3:4) = Config.FIG_SIZE;
 ax = axes(fig, 'Position', [0.07, 0.1, 0.9, 0.85]);
-ax.NextPlot = 'add';
+ax_inset = axes(fig, 'Position', [0.12, 0.32, 0.5, 0.6]);
 
-h_fft_basic = plot(ax, fft_periods, fft_spectrum_power, Config.REGULAR_LINE_STYLE{:});
-h_fft_basic.Marker = 'o';
-h_fft_basic.MarkerSize = 4;
+[~, ~, h_fft] = plot_spectrum([ax, ax_inset], data_x, data_y);
+h_fft{1}.Marker = 'o';
+h_fft{1}.MarkerSize = 4;
+h_fft{2}.Marker = 'o';
+h_fft{2}.MarkerSize = 5;
 
-[fft_zp_spectrum_power, fft_zp_periods] = compute_fft_spectrum(data_x, data_y, 'PeriodLim', period_lim, ...
-    'Window', 'none', 'ZeroPaddingFactor', 50, 'ZeroPaddingToPower2', true);
-[fft_zpw_spectrum_power, fft_zpw_periods] = compute_fft_spectrum(data_x, data_y, 'PeriodLim', period_lim, ...
-    'Window', 'hann', 'ZeroPaddingFactor', 50, 'ZeroPaddingToPower2', true);
-[~, idx] = max(fft_zp_spectrum_power);
-[T_fft_zp, y_fft_zp] = fit_peak(fft_zp_periods(idx-2:idx+2), fft_zp_spectrum_power(idx-2:idx+2));
-[~, idx] = max(fft_zpw_spectrum_power);
-[T_fft_zpw, y_fft_zpw] = fit_peak(fft_zpw_periods(idx-2:idx+2), fft_zpw_spectrum_power(idx-2:idx+2));
-h_fft_zp = plot(ax, fft_zp_periods, fft_zp_spectrum_power, Config.REGULAR_LINE_STYLE{:});
-h_fft_zp.Color = Config.COLOR_PALETTE(2, :);
-
-plot([1,1]*ref_period, ax.YLim, 'k--', 'LineWidth', 1.2); % Reference
+[T_fft_zpw, y_fft_zpw, h_fft_zpw] = plot_spectrum(ax_inset, data_x, data_y, ...
+    'FitPeak', true, 'SpectrumFunc', @compute_fft_spectrum, 'SpectrumArgs', ...
+    {'PeriodLim', period_lim, 'Window', 'hann', 'ZeroPaddingFactor', 50, 'ZeroPaddingToPower2', true});
+[T_fft_zp, y_fft_zp, h_fft_zp, h_ref] = plot_spectrum([ax, ax_inset], data_x, data_y, 'Reference', ref_period,...
+    'FitPeak', true, 'SpectrumFunc', @compute_fft_spectrum, 'SpectrumArgs', ...
+    {'PeriodLim', period_lim, 'Window', 'none', 'ZeroPaddingFactor', 50, 'ZeroPaddingToPower2', true});
+h_fft_zp{1}.Color = Config.COLOR_PALETTE(2, :);
+h_fft_zp{2}.Color = Config.COLOR_PALETTE(2, :);
+h_fft_zpw{1}.Color = Config.COLOR_PALETTE(3, :);
 
 set(ax, Config.AX_BASE_STYLE{:});
 ax.XScale = 'log';
 ax.XLim = period_lim;
 xlabel('Period (days)', 'FontSize', Config.AX_LBL_FONTSIZE);
 
-% Add a inset
-ax_inset = axes(fig, 'Position', [0.12, 0.32, 0.5, 0.6]);
-ax_inset.NextPlot = 'add';
-h_inset_fft = plot(ax_inset, fft_periods, fft_spectrum_power, Config.REGULAR_LINE_STYLE{:});
-h_inset_fft.Marker = 'o';
-h_inset_fft.MarkerSize = 5;
-
-h_inset_fft_zp = plot(ax_inset, fft_zp_periods, fft_zp_spectrum_power, Config.REGULAR_LINE_STYLE{:});
-h_inset_fft_zp.Color = Config.COLOR_PALETTE(2, :);
-h_inset_fft_zpw = plot(ax_inset, fft_zpw_periods, fft_zpw_spectrum_power, Config.REGULAR_LINE_STYLE{:});
-h_inset_fft_zpw.Color = Config.COLOR_PALETTE(3, :);
-
-h_inset_ref = plot([1,1]*ref_period, ax_inset.YLim, 'k--', 'LineWidth', 0.8);
-
-legend(ax_inset, [h_inset_fft, h_inset_fft_zp, h_inset_fft_zpw, h_inset_ref], ...
+legend(ax_inset, [h_fft{2}, h_fft_zp{2}, h_fft_zpw{1}, h_ref{1}], ...
     {'FFT (basic)', 'FFT (zero-padding)', 'FFT (zp & hann. win)', 'True Value'}, ...
     'Location', 'east', 'FontSize', Config.AX_LGD_FONTSIZE);
 set(ax_inset, Config.AX_BASE_STYLE{:});
@@ -222,28 +194,27 @@ fig = figure(6); clf;
 fig.Position(1:2) = [850, 50];
 fig.Position(3:4) = Config.FIG_SIZE;
 ax = axes(fig, 'Position', [0.07, 0.1, 0.9, 0.85]);
-ax.NextPlot = 'add';
+ax_inset = axes(fig, 'Position', [0.64, 0.45, 0.31, 0.45]);
+
+% FFT
+[~, ~, h_fft] = plot_spectrum(ax, data_x, data_y);
+h_fft{1}.Marker = 'o';
+h_fft{1}.MarkerSize = 5;
+
+% FFT Zero-padding
+[T_fft_zp, y_fft_zp, h_fft_zp] = plot_spectrum(ax, data_x, data_y, ...
+    'FitPeak', true, 'SpectrumFunc', @compute_fft_spectrum, 'SpectrumArgs', ...
+    {'PeriodLim', period_lim, 'Window', 'none', 'ZeroPaddingFactor', 50, 'ZeroPaddingToPower2', true});
+h_fft_zp{1}.Color = Config.COLOR_PALETTE(2, :);
 
 % MUSIC
-[music_spectrum_power, music_periods] = compute_music_spectrum(data_x, data_y, [360:.001:370, 300:.1:460], ...
-    'NoiseSubspace', 30);
-music_spectrum_power = music_spectrum_power * 5.5e-4;   % Scale for plot
-[~, idx] = max(music_spectrum_power);
-[T_music, y_music] = fit_peak(music_periods(idx-2:idx+2), music_spectrum_power(idx-2:idx+2));
+[T_music, y_music, h_music, h_ref] = plot_spectrum([ax, ax_inset], data_x, data_y, 'Reference', ref_period, ...
+    'FitPeak', true, 'SpectrumFunc', @compute_music_spectrum, 'SpectrumArgs', ...
+    {[360:.001:370, 300:.1:460], 'NoiseSubspace', 30, 'ScaleFactor', 5.5e-4});
+h_music{1}.Color = Config.COLOR_PALETTE(3,:);
+h_music{2}.Color = Config.COLOR_PALETTE(3,:);
 
-h_fft = plot(ax, fft_periods, fft_spectrum_power, Config.REGULAR_LINE_STYLE{:});
-h_fft.Marker = 'o';
-h_fft.MarkerSize = 5;
-
-h_fft_zp = plot(ax, fft_zp_periods, fft_zp_spectrum_power, Config.REGULAR_LINE_STYLE{:});
-h_fft_zp.Color = Config.COLOR_PALETTE(2, :);
-
-h_music = plot(ax, music_periods, music_spectrum_power, Config.REGULAR_LINE_STYLE{:});
-h_music.Color = Config.COLOR_PALETTE(3,:);
-
-h_ref = plot(ax, [1,1]*ref_period, ax.YLim, 'k--', 'LineWidth', 0.8);
-
-legend(ax, [h_fft, h_fft_zp, h_music, h_ref], ...
+legend(ax, [h_fft{1}, h_fft_zp{1}, h_music{1}, h_ref{1}], ...
     {'FFT (basic)', 'FFT (zero-padding)', 'MUSIC', 'True Value'}, ...
     'Location', 'west', 'FontSize', Config.AX_LGD_FONTSIZE);
 set(ax, Config.AX_BASE_STYLE{:});
@@ -253,15 +224,6 @@ xlabel(ax, 'Period (days)', 'FontSize', Config.AX_LBL_FONTSIZE);
 annotate_points(ax, [T_fft, T_fft_zp, T_music], [y_fft, y_fft_zp, y_music], ...
     arrayfun(@(x, y)sprintf(['%.' y 'f days'], x), [T_fft, T_fft_zp, T_music], ['2', '3', '5'], 'UniformOutput', false), ...
     'OffsetX', [5, -10, -13], 'OffsetY', [0.3, 0.2, 0.1]*1e4);
-
-% Add a inset
-ax_inset = axes(fig, 'Position', [0.64, 0.45, 0.31, 0.45]);
-ax_inset.NextPlot = 'add';
-
-h_inset_music = plot(ax_inset, music_periods, music_spectrum_power, Config.REGULAR_LINE_STYLE{:});
-h_inset_music.Color = Config.COLOR_PALETTE(3,:);
-
-h_inset_ref = plot([1,1]*ref_period, ax_inset.YLim, 'k--', 'LineWidth', 0.8);
 
 set(ax_inset, Config.AX_BASE_STYLE{:});
 ax_inset.YTick = [];

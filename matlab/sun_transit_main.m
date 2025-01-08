@@ -17,7 +17,7 @@ ax_list = [ax1, ax2, ax3];
 plot_sun_transit(ax1, sun_rts_data, [datetime('2020-07-05'), datetime('2020-08-06')]);
 plot_sun_transit(ax2, sun_rts_data, [datetime('2020-07-01'), datetime('2021-07-01')]);
 plot_sun_transit(ax3, sun_rts_data, [datetime('2020-01-01'), datetime('2025-01-01')]);
-configure_zoom_range(ax_list);
+annotate_zoom_range(ax_list);
 ax1.XLabel.String = [];
 ax2.XLabel.String = [];
 
@@ -49,7 +49,7 @@ ax2 = axes(fig, 'Position', [0.07, 0.08, 0.9, 0.40]);
     'ShowValleys', true, 'ShowValleyIntervals', true, 'OffsetArrow', 28, 'OffsetText', 33);
 [dt2, alt2] = plot_sun_transit(ax2, sun_rts_data, [datetime('2015-10-10'), datetime('2025-01-01')], ...
     'ShowValleys', true, 'ShowValleyIntervals', true, 'OffsetArrow', 28, 'OffsetText', 33);
-configure_zoom_range([ax1, ax2]);
+annotate_zoom_range([ax1, ax2]);
 ax1.XLabel.String = [];
 
 ant_options = {'OffsetArrow', 16, 'OffsetText', 18, 'textformatfunc', @(x,y)sprintf('%d days', round(days(diff(x))))};
