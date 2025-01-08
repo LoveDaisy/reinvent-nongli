@@ -3,9 +3,9 @@ clear; close all; clc;
 config.export_image = false;
 
 % Read data and preprocess
-rts_data = read_data('RTS');
-sun_altitude = convert_dms_str_to_degree(rts_data.Altitude);
-transit_datetime = rts_data.Transit;
+sun_rts_data = read_data('RTS-sun');
+sun_altitude = convert_dms_str_to_degree(sun_rts_data.Altitude);
+transit_datetime = sun_rts_data.Transit;
 
 date_start = datetime([2014, 11, 1]);
 date_end = datetime([2025, 1, 1]);
@@ -36,14 +36,8 @@ fig = figure(1); clf;
 fig.Position(1) = 50;
 fig.Position(3:4) = Config.FIG_SIZE;
 ax = axes(fig, 'Position', [0.07, 0.1, 0.9, 0.85]);
+plot_sun_transit(ax, sun_rts_data, [date_start, date_end], 'ShowValleys', true);
 ax.NextPlot = 'add';
-plot(ax, data_t, data_y, Config.REGULAR_LINE_STYLE{:});
-plot(ax, data_t(v_idx), data_y(v_idx), Config.HIGHLIGHT_MARKER_STYLE{:});
-ax.XLim = [date_start, date_end];
-configure_datetime_axis(ax);
-ax.GridLineStyle = '--';
-xlabel('Date', 'FontSize', Config.AX_LBL_FONTSIZE);
-ylabel('Sun altitude (degree)', 'FontSize', Config.AX_LBL_FONTSIZE);
 
 interval_days = round(diff(data_x(v_idx([1, end]))));
 txt = sprintf('$\\displaystyle\\frac{%d\\textrm{ days}}{%d\\textrm{ yeas}} = $ %.3f days/year', ...
@@ -63,11 +57,7 @@ fig.Position(3:4) = Config.get_figure_size(2);
 ax = axes(fig, 'Position', [0.09, 0.09, 0.88, 0.85]);
 
 zoom_idx = v_idx(1) + (-2:2);
-[x1, y1] = fit_peak(-2:2, data_y(zoom_idx));
-x1 = days(x1) + data_t(v_idx(1));
-ax.NextPlot = 'add';
-plot_interp_curve(ax, data_t(zoom_idx), data_y(zoom_idx));
-plot(ax, x1, y1, Config.HIGHLIGHT_MARKER_STYLE{:});
+plot_interp_curve(ax, data_t(zoom_idx), data_y(zoom_idx), 'ShowPeak', true, 'PeakDir', 'min');
 set(ax, 'XLim', data_t(v_idx(1)) + days([-2.5, 2.5]));
 configure_datetime_axis(ax);
 ax.GridLineStyle = '--';
@@ -87,28 +77,20 @@ ax2 = axes(fig, 'Position', [0.57, 0.60, 0.4, 0.32]);
 ax_full = axes(fig, 'Position', [0.07, 0.08, 0.9, 0.46]);
 
 zoom_idx = v_idx(1) + (-2:2);
-[x1, y1] = fit_peak(-2:2, data_y(zoom_idx));
-x1 = days(x1) + data_t(v_idx(1));
-ax1.NextPlot = 'add';
-plot_interp_curve(ax1, data_t(zoom_idx), data_y(zoom_idx));
-plot(ax1, x1, y1, Config.HIGHLIGHT_MARKER_STYLE{:});
+[~, ~, h_v1] = plot_interp_curve(ax1, data_t(zoom_idx), data_y(zoom_idx), 'ShowPeak', true, 'PeakDir', 'min');
 set(ax1, 'XLim', data_t(v_idx(1)) + days([-2.5, 2.5]));
 configure_datetime_axis(ax1);
 ax1.GridLineStyle = '--';
 
 zoom_idx = v_idx(end) + (-2:2);
-[x2, y2] = fit_peak(-2:2, data_y(zoom_idx));
-x2 = days(x2) + data_t(v_idx(end));
-ax2.NextPlot = 'add';
-plot_interp_curve(ax2, data_t(zoom_idx), data_y(zoom_idx));
-plot(ax2, x2, y2, Config.HIGHLIGHT_MARKER_STYLE{:});
+[~, ~, h_v2] = plot_interp_curve(ax2, data_t(zoom_idx), data_y(zoom_idx), 'ShowPeak', true, 'PeakDir', 'min');
 set(ax2, 'XLim', data_t(v_idx(end)) + days([-2.5, 2.5]));
 configure_datetime_axis(ax2);
 ax2.GridLineStyle = '--';
 
 ax_full.NextPlot = 'add';
-plot(ax_full, data_t, data_y, Config.REGULAR_LINE_STYLE{:});
-plot(ax_full, [x1, x2], [y1, y2], Config.HIGHLIGHT_MARKER_STYLE{:});
+plot_sun_transit(ax_full, sun_rts_data, [date_start, date_end]);
+plot(ax_full, [h_v1.XData, h_v2.XData], [h_v1.YData, h_v2.YData], Config.HIGHLIGHT_MARKER_STYLE{:});
 configure_datetime_axis(ax_full);
 ax_full.GridLineStyle = '--';
 ylabel(ax_full, 'Sun altitude (degree)', 'FontSize', Config.AX_LBL_FONTSIZE);
@@ -119,7 +101,7 @@ configure_zoom_range([ax2, ax_full]);
 ax1.XAxisLocation = 'top';
 ax2.XAxisLocation = 'top';
 
-interval_days = days(x2 - x1);
+interval_days = days(h_v2.XData - h_v1.XData);
 txt = sprintf('$\\displaystyle\\frac{%.4f\\textrm{ days}}{%d\\textrm{ yeas}} = $ %.5f days/year', ...
     interval_days, length(v_idx) - 1, interval_days / (length(v_idx) - 1));
 annotate_line_segment(ax_full, data_t(v_idx([1,end])), vs([1,end]), ...

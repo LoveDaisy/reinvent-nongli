@@ -1,4 +1,4 @@
-function [h_line, select_dt, select_alt] = plot_sun_transit(ax, sun_rts_data, dt_range, varargin)
+function [select_dt, select_alt, h_line] = plot_sun_transit(ax, sun_rts_data, dt_range, varargin)
 % INPUTS
 %   ax:                 axis object
 %   sun_rts_data:       RTS data table

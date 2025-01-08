@@ -31,7 +31,7 @@ fig.Position(1) = 300;
 fig.Position(3:4) = Config.FIG_SIZE;
 ax = axes(fig, 'Position', [0.07, 0.1, 0.9, 0.85]);
 ax.NextPlot = 'add';
-[~, dt, alt] = plot_sun_transit(ax, sun_rts_data, [datetime('2020-07-01'), datetime('2024-01-01')], ...
+[dt, alt] = plot_sun_transit(ax, sun_rts_data, [datetime('2020-07-01'), datetime('2024-01-01')], ...
     'ShowValleys', true, 'ShowValleyIntervals', true);
 
 if config.export_image
@@ -45,9 +45,9 @@ fig.Position(3:4) = Config.get_figure_size(2);
 ax1 = axes(fig, 'Position', [0.07, 0.56, 0.9, 0.40]);
 ax2 = axes(fig, 'Position', [0.07, 0.08, 0.9, 0.40]);
 
-[~, dt1, alt1] = plot_sun_transit(ax1, sun_rts_data, [datetime('2020-07-01'), datetime('2024-07-01')], ...
+[dt1, alt1] = plot_sun_transit(ax1, sun_rts_data, [datetime('2020-07-01'), datetime('2024-07-01')], ...
     'ShowValleys', true, 'ShowValleyIntervals', true, 'OffsetArrow', 28, 'OffsetText', 33);
-[~, dt2, alt2] = plot_sun_transit(ax2, sun_rts_data, [datetime('2015-10-10'), datetime('2025-01-01')], ...
+[dt2, alt2] = plot_sun_transit(ax2, sun_rts_data, [datetime('2015-10-10'), datetime('2025-01-01')], ...
     'ShowValleys', true, 'ShowValleyIntervals', true, 'OffsetArrow', 28, 'OffsetText', 33);
 configure_zoom_range([ax1, ax2]);
 ax1.XLabel.String = [];
