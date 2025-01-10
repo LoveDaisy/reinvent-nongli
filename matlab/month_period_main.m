@@ -3,9 +3,7 @@ clear; close all; clc;
 config.export_image = false;
 
 % Read data and preprocess
-fprintf('Reading data...');
 raw_data = read_data('ephemeris-moon-Az_Alt');
-fprintf('done\n');
 phase_data = cellfun(@(x)str2double(x(1:end-1)), raw_data.Phase);
 t_data = raw_data.("Date and Time");
 
@@ -121,13 +119,3 @@ end
 
 %% Moon speed
 
-data_dy = diff(data_y) / 100 * 180 * (days(1) / dt);       % deg/day
-data_dy_t = data_t(1:end-1) + 0.5 * dt;
-
-fig = figure(3); clf;
-fig.Position(1) = 150;
-fig.Position(3:4) = Config.FIG_SIZE;
-ax = axes(fig, 'Position', [0.07, 0.1, 0.9, 0.85]);
-ax.NextPlot = 'add';
-
-plot(ax, data_dy_t, data_dy, Config.REGULAR_LINE_STYLE{:});
