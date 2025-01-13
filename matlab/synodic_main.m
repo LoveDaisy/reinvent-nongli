@@ -8,7 +8,7 @@ phase_data = cellfun(@(x)str2double(x(1:end-1)), raw_eph_data.Phase);
 t_data = raw_eph_data.("Date and Time");
 
 t_start = datetime('2022-06-01 00:00:00');
-t_end = datetime('2024-01-01 00:00:00');
+t_end = datetime('2024-01-02 00:00:00');
 
 %% Phase Plot
 fig = figure(1); clf;
@@ -24,6 +24,32 @@ ylabel(ax, 'Phase (%)', 'FontSize', Config.AX_LBL_FONTSIZE);
 
 if config.export_image
     saveas(fig, '../img/synodic_curve_20months.png');
+end
+
+%% Phase Plot (with peaks and intervals)
+fig = figure(2); clf;
+fig.Position(1) = 150;
+fig.Position(3:4) = Config.get_figure_size(2);
+ax1 = axes(fig, 'Position', [0.07, 0.56, 0.9, 0.40]);
+ax2 = axes(fig, 'Position', [0.07, 0.08, 0.9, 0.40]);
+
+ax1.YLim = [0, 103];
+ax1.YTick = [0, 25, 50, 75, 100];
+plot_moon_phase(ax1, raw_eph_data, [datetime('2022-02-01'), datetime('2024-02-02')]);
+ax1.XLabel.String = [];
+ylabel(ax1, 'Phase (%)', 'FontSize', Config.AX_LBL_FONTSIZE);
+
+ax2.YLim = [0, 103];
+ax2.YTick = [0, 25, 50, 75, 100];
+plot_moon_phase(ax2, raw_eph_data, [datetime('2022-07-10'), datetime('2023-03-29')], ...
+    'ShowPeaks', true, 'ShowPeakIntervals', true, 'PeakDir', 'both', 'OffsetArrow', 30, 'OffsetText', 35);
+xlabel(ax2, 'Date', 'FontSize', Config.AX_LBL_FONTSIZE);
+ylabel(ax2, 'Phase (%)', 'FontSize', Config.AX_LBL_FONTSIZE);
+
+annotate_zoom_range([ax1, ax2]);
+
+if config.export_image
+    saveas(fig, '../img/synodic_intervals.png');
 end
 
 %% Spectrum Analysis (FFT + MUSIC)
@@ -42,7 +68,7 @@ data_x_ds = data_x(1:18:end);
 data_y_ds = data_y(1:18:end);
 
 % Plot
-fig = figure(2); clf;
+fig = figure(3); clf;
 fig.Position(1:2) = [50, 50];
 fig.Position(3:4) = Config.FIG_SIZE;
 ax = axes(fig, 'Position', [0.07, 0.1, 0.9, 0.85]);
