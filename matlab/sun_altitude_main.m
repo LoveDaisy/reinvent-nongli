@@ -2,7 +2,7 @@ clear; close all; clc;
 
 config.export_image = false;
 
-sun_data = read_data('ephemeris-sun-Az_Alt');
+sun_data = read_data('ephemeris-sun');
 
 %% Sun altitude 1day
 fig = figure(1); clf;

@@ -3,9 +3,7 @@ clear; close all; clc;
 config.export_image = false;
 
 % Read data and preprocess
-raw_eph_data = read_data('ephemeris-moon-Az_Alt');
-phase_data = cellfun(@(x)str2double(x(1:end-1)), raw_eph_data.Phase);
-t_data = raw_eph_data.("Date and Time");
+moon_eph_data = read_data('ephemeris-moon');
 
 t_start = datetime('2022-06-01 00:00:00');
 t_end = datetime('2024-01-02 00:00:00');
@@ -16,7 +14,7 @@ fig.Position(1) = 50;
 fig.Position(3:4) = Config.FIG_SIZE;
 ax = axes(fig, 'Position', [0.07, 0.1, 0.9, 0.85]);
 
-plot_moon_phase(ax, raw_eph_data, [t_start, t_end]);
+plot_moon_phase(ax, moon_eph_data, [t_start, t_end]);
 ax.YLim = [0, 103];
 ax.YTick = [0, 25, 50, 75, 100];
 xlabel(ax, 'Date', 'FontSize', Config.AX_LBL_FONTSIZE);
@@ -35,13 +33,13 @@ ax2 = axes(fig, 'Position', [0.07, 0.08, 0.9, 0.40]);
 
 ax1.YLim = [0, 103];
 ax1.YTick = [0, 25, 50, 75, 100];
-plot_moon_phase(ax1, raw_eph_data, [datetime('2022-02-01'), datetime('2024-02-02')]);
+plot_moon_phase(ax1, moon_eph_data, [datetime('2022-02-01'), datetime('2024-02-02')]);
 ax1.XLabel.String = [];
 ylabel(ax1, 'Phase (%)', 'FontSize', Config.AX_LBL_FONTSIZE);
 
 ax2.YLim = [0, 103];
 ax2.YTick = [0, 25, 50, 75, 100];
-plot_moon_phase(ax2, raw_eph_data, [datetime('2022-07-10'), datetime('2023-03-29')], ...
+plot_moon_phase(ax2, moon_eph_data, [datetime('2022-07-10'), datetime('2023-03-29')], ...
     'ShowPeaks', true, 'ShowPeakIntervals', true, 'PeakDir', 'both', 'OffsetArrow', 30, 'OffsetText', 35);
 xlabel(ax2, 'Date', 'FontSize', Config.AX_LBL_FONTSIZE);
 ylabel(ax2, 'Phase (%)', 'FontSize', Config.AX_LBL_FONTSIZE);
@@ -53,7 +51,9 @@ if config.export_image
 end
 
 %% Spectrum Analysis (FFT + MUSIC)
+t_data = moon_eph_data.("Date and Time");
 t_mask = t_data >= t_start & t_data < t_end;
+phase_data = cellfun(@(x)str2double(x(1:end-1)), moon_eph_data.Phase);
 
 data_t = t_data(t_mask);
 dt = data_t(2) - data_t(1);
@@ -63,9 +63,9 @@ data_y = phase_data(t_mask);
 ref_period = 29.530589;
 
 % Downsample
-data_t_ds = data_t(1:18:end);
-data_x_ds = data_x(1:18:end);
-data_y_ds = data_y(1:18:end);
+data_t_ds = data_t(1:12:end);
+data_x_ds = data_x(1:12:end);
+data_y_ds = data_y(1:12:end);
 
 % Plot
 fig = figure(3); clf;
@@ -90,7 +90,7 @@ h_fft_zp{1}.Color = Config.COLOR_PALETTE(2, :);
 [T_music, y_music, h_music, h_ref] = plot_spectrum([ax, ax_inset], data_x_ds, data_y_ds, 'Reference', ref_period, ...
     'FitPeak', true, 'SpectrumFunc', @compute_music_spectrum, 'SpectrumArgs', ...
     {[period_lim(1):.02:period_lim(2), 9.6:.001:10, 14:.001:16, 27:.001:27.5, 32:.001:32.5, 29.5:.0001:29.6], ...
-    'NoiseSubspace', 5, 'ScaleFactor', 1.3e-3});
+    'NoiseSubspace', 10, 'ScaleFactor', 2.0e-3});
 h_music{1}.Color = Config.COLOR_PALETTE(3,:);
 h_music{2}.Color = Config.COLOR_PALETTE(3,:);
 

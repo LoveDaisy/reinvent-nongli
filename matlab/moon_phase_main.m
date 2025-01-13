@@ -2,7 +2,7 @@ clear; close all; clc;
 
 config.export_image = false;
 
-moon_data = read_data('ephemeris-moon-Az_Alt');
+moon_data = read_data('ephemeris-moon');
 
 %% Moon phase 3months
 fig = figure(1); clf;
