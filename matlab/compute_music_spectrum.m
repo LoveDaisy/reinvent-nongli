@@ -34,11 +34,12 @@ y_zm = y(:) - mean(y);
 
 sample_freq = 1/dx;
 sample_len = length(y_zm);
-piece_num = floor(sample_len / 2) - 1;      % Slice signal into pieces
-piece_len = sample_len - piece_num + 1;
+piece_intv = 1;
+piece_len = min(floor(sample_len / 2), 1500);
+piece_num = floor((sample_len - piece_len + 1) / piece_intv);      % Slice signal into pieces
 data_pieces = zeros(piece_len, piece_num);
 for i = 1:piece_num
-    data_pieces(:, i) = y_zm(i:i+piece_len-1)';
+    data_pieces(:, i) = y_zm((i-1)*piece_intv+(1:piece_len))';
 end
 
 Rx = data_pieces * data_pieces' / piece_num;    % Estimate signal correlation matrix
@@ -46,10 +47,12 @@ Rx = data_pieces * data_pieces' / piece_num;    % Estimate signal correlation ma
 s = diag(s);            % Singular values
 
 noise_subspace = p.Results.NoiseSubspace;
-if noise_subspace <= 0
-    % Choose the minimum number of noise subspace that explains 5% of the total energy.
-    signal_subspace = find(cumsum(s) / sum(s) > 0.95, 1);
+if noise_subspace == 0
+    % Choose the minimum number of noise subspace that explains 0.5% of the total energy.
+    signal_subspace = find(cumsum(s) / sum(s) > 0.995, 1);
     noise_subspace = length(s) - signal_subspace;
+elseif noise_subspace < 0
+    noise_subspace = length(s) + noise_subspace;
 end
 music_periods = unique(probe_period(:));
 p_f = 1./music_periods;

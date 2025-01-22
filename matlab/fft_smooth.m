@@ -1,0 +1,50 @@
+function val_smooth = fft_smooth(t, val, varargin)
+% INPUTS
+%   t:          datetime array. It should be evenly spaced.
+%   val:        value array. It should be evenly spaced.
+% OPTIONALS:
+%   'PowerTh':           {inf}, scalar, power threshold. Components with power less than this value will be set to zero.
+%   'PeriodRanges':      {[]}, n*2 array, period ranges. Components with periods in these ranges will be set to zero.
+
+% Parse optional arguments
+p = inputParser;
+addParameter(p, 'PowerTh', inf, @isnumeric);
+addParameter(p, 'PeriodRanges', [], @(x)size(x,2)==2);
+parse(p, varargin{:});
+
+% Check whether the input t is evenly spaced
+dt0 = t(2) - t(1);
+if ~all(diff(t) == dt0)
+    error('The input datetime array is not evenly spaced.');
+end
+
+% Compute the FFT
+row_vec = size(val, 1) == 1;
+val = val(:);
+ym = mean(val);
+tmp_fft = fft(val - ym);
+
+% Take the first half of the FFT
+tmp_fft = tmp_fft(1:ceil(length(tmp_fft)/2));
+tmp_fft_period = (max(t) - min(t)) ./ ((1:length(tmp_fft))' - 1);
+
+% Remove components with power less than the threshold
+peak_power = max(abs(tmp_fft));
+tmp_fft(abs(tmp_fft) < p.Results.PowerTh*peak_power) = 0;
+% Remove components with periods in the specified ranges
+if ~isempty(p.Results.PeriodRanges)
+    for i = 1:size(p.Results.PeriodRanges, 1)
+        tmp_fft(tmp_fft_period >= p.Results.PeriodRanges(i, 1) & tmp_fft_period <= p.Results.PeriodRanges(i, 2)) = 0;
+    end
+end
+
+% Reconstruct the signal
+if mod(length(val), 2) == 0
+    val_smooth = real(ifft([tmp_fft; conj(wrev(tmp_fft(2:end-1)))])) + ym;
+else
+    val_smooth = real(ifft([tmp_fft; conj(wrev(tmp_fft(2:end)))])) + ym;
+end
+if row_vec
+    val_smooth = val_smooth';
+end
+end
