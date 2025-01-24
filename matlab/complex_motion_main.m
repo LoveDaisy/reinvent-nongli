@@ -48,7 +48,7 @@ data_RA = rad2deg(unwrap(deg2rad(data_RA)));
 % ax.DataAspectRatio = [1,1,1];
 % grid(ax, 'on');
 
-%%
+%% Apparent Speed
 % Compute velocity
 [v_RA, v_Dec] = compute_sph_velocity(data_t, data_RA, data_Dec);
 v_sph = sqrt(v_RA.^2 + v_Dec.^2);
@@ -75,6 +75,7 @@ h_line1 = plot(ax1, data_t_obs(zoom_idx), v_sph_smooth_obs(zoom_idx), '.');
 h_line1.Color = Config.COLOR_PALETTE(1,:);
 h_line1.MarkerSize = 9;
 set(ax1, Config.AX_BASE_STYLE{:});
+ylabel(ax1, 'Apparent Speed (deg/day)', 'FontSize', Config.AX_LBL_FONTSIZE);
 configure_datetime_axis(ax1);
 
 t_range_start = datetime('2021-09-01');
@@ -88,10 +89,15 @@ h_line2(1).Color = [0,0,0,.4];
 h_line2(2).Color = Config.COLOR_PALETTE(1,:);
 h_line2(2).MarkerSize = 4;
 set(ax2, Config.AX_BASE_STYLE{:});
+ylabel(ax2, 'Apparent Speed (deg/day)', 'FontSize', Config.AX_LBL_FONTSIZE);
 ax2.XLim = [t_start + days(30), t_end - days(30)];
 configure_datetime_axis(ax2);
 
 annotate_zoom_range([ax1, ax2]);
+
+if config.export_image
+    saveas(fig, '../img/moon_speed_curve.png');
+end
 
 %% Spectrum Analysis (FFT + MUSIC)
 fig = figure(3); clf;
@@ -104,7 +110,9 @@ period_lim = [12, 36];
 ref_period = 27.554550;
 
 % FFT
+[data_t_ds, v_sph_smooth_ds] = downsample_data(data_t, hours(3), v_sph_smooth);   % Downsample
 data_t_days = days(data_t - dateshift(t_start, 'start', 'day'));
+data_t_ds_days = days(data_t_ds - dateshift(t_start, 'start', 'day'));
 [T_fft, y_fft, h_fft] = plot_spectrum(ax, data_t_days, v_sph_smooth, ...
     'SpectrumArgs', {'PeriodLim', period_lim});
 h_fft{1}.Marker = 'o';
@@ -116,21 +124,32 @@ h_fft{1}.MarkerSize = 5;
 h_fft_zp{1}.Color = Config.COLOR_PALETTE(2, :);
 
 % MUSIC
-[T_music, y_music, h_music, h_ref] = plot_spectrum([ax, ax_inset], data_t_days(1:12:end), v_sph_smooth(1:12:end), ...
+[T_music, y_music, h_music, h_ref] = plot_spectrum([ax, ax_inset], data_t_ds_days, v_sph_smooth_ds, ...
     'Reference', ref_period, 'FitPeak', true, 'SpectrumFunc', @compute_music_spectrum, 'SpectrumArgs', ...
     {[period_lim(1):.02:period_lim(2), 27.4:.0001:27.7, 31.5:.0002:32.1, 14.7:.0002:14.8], ...
-    'NoiseSubspace', -25, 'ScaleFactor', 1.15e-2});
+    'NoiseSubspace', -25, 'ScaleFactor', 2.8});
 h_music{1}.Color = Config.COLOR_PALETTE(3,:);
 h_music{1}.LineWidth = 3.0;
 h_music{2}.Color = Config.COLOR_PALETTE(3,:);
 
+legend(ax, [h_fft{1}, h_fft_zp{1}, h_music{1}, h_ref{1}], ...
+    {'FFT (basic)', 'FFT (zero-padding)', 'MUSIC', 'True Value'}, ...
+    'Location', 'northeast', 'FontSize', Config.AX_LGD_FONTSIZE);
 set(ax, Config.AX_BASE_STYLE{:});
 ax.XLim = period_lim;
 xlabel(ax, 'Period (days)', 'FontSize', Config.AX_LBL_FONTSIZE);
 
+annotate_points(ax, [T_fft, T_fft_zp, T_music], [y_fft, y_fft_zp, y_music], ...
+    arrayfun(@(x, y)sprintf(['%.' y 'f days'], x), [T_fft, T_fft_zp, T_music], ['2', '3', '5'], 'UniformOutput', false), ...
+    'OffsetX', [1.3, -1.3, -1.3], 'OffsetY', 0.3e4);
+
 set(ax_inset, Config.AX_BASE_STYLE{:});
 ax_inset.YTick = [];
 ax_inset.XLim = [27.45, 27.65];
+
+if config.export_image
+    saveas(fig, '../img/anomalistic_spectrum.png');
+end
 
 %% Predict
 % Only using synodic period 29.530589 days
