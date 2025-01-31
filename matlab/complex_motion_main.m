@@ -31,23 +31,6 @@ data_Dec = convert_dms_str_to_degree(moon_data.("Dec (J2000)"));
 fprintf('done.\n');
 data_RA = rad2deg(unwrap(deg2rad(data_RA)));
 
-%%
-% fig = figure(1); clf;
-% fig.Position(1) = 50;
-% fig.Position(3:4) = Config.FIG_SIZE;
-% ax = axes(fig, 'Position', [0.07, 0.1, 0.9, 0.85]);
-% 
-% h_eq = plot_sph(ax, 0:359.99, 0);
-% h_eq.LineStyle = '--';
-% h_eq.Color = 'k';
-% h_moon = plot_sph(ax, data_RA, data_Dec);
-% 
-% ax.Projection = 'perspective';
-% [cam_x, cam_y, cam_z] = sph2cart(deg2rad(-30), deg2rad(10), 10);
-% ax.CameraPosition = [cam_x, cam_y, cam_z];
-% ax.DataAspectRatio = [1,1,1];
-% grid(ax, 'on');
-
 %% Apparent Speed
 % Compute velocity
 [v_RA, v_Dec] = compute_sph_velocity(data_t, data_RA, data_Dec);

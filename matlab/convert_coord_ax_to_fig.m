@@ -9,7 +9,7 @@ function [fig_x, fig_y] = convert_coord_ax_to_fig(ax, x, y)
 %   fig_y:          y coordinate, in figure unit
 
 % Get the position of the axis in the figure
-ax_pos = ax.Position;
+ax_pos = tightPosition(ax);
 ax_xlim = ax.XLim;
 ax_ylim = ax.YLim;
 

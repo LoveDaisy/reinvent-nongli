@@ -3,12 +3,12 @@ function val_smooth = fft_smooth(t, val, varargin)
 %   t:          datetime array. It should be evenly spaced.
 %   val:        value array. It should be evenly spaced.
 % OPTIONALS:
-%   'PowerTh':           {inf}, scalar, power threshold. Components with power less than this value will be set to zero.
+%   'PowerTh':           {0}, scalar, power threshold. Components with power less than this value will be set to zero.
 %   'PeriodRanges':      {[]}, n*2 array, period ranges. Components with periods in these ranges will be set to zero.
 
 % Parse optional arguments
 p = inputParser;
-addParameter(p, 'PowerTh', inf, @isnumeric);
+addParameter(p, 'PowerTh', 0, @isnumeric);
 addParameter(p, 'PeriodRanges', [], @(x)size(x,2)==2);
 parse(p, varargin{:});
 
@@ -21,8 +21,9 @@ end
 % Compute the FFT
 row_vec = size(val, 1) == 1;
 val = val(:);
-ym = mean(val);
-tmp_fft = fft(val - ym);
+% Remove the linear trend
+y_lin = polyval(polyfit(1:length(val), val, 1), (1:length(val))');
+tmp_fft = fft(val - y_lin);
 
 % Take the first half of the FFT
 tmp_fft = tmp_fft(1:ceil(length(tmp_fft)/2));
@@ -40,9 +41,9 @@ end
 
 % Reconstruct the signal
 if mod(length(val), 2) == 0
-    val_smooth = real(ifft([tmp_fft; conj(wrev(tmp_fft(2:end-1)))])) + ym;
+    val_smooth = real(ifft([tmp_fft; conj(wrev(tmp_fft(2:end-1)))])) + y_li;
 else
-    val_smooth = real(ifft([tmp_fft; conj(wrev(tmp_fft(2:end)))])) + ym;
+    val_smooth = real(ifft([tmp_fft; conj(wrev(tmp_fft(2:end)))])) + y_lin;
 end
 if row_vec
     val_smooth = val_smooth';
