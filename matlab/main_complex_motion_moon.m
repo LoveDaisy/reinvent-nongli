@@ -44,7 +44,7 @@ v_sph_smooth_obs(~data_sel) = nan;
 % Downsample
 [data_t_obs, v_sph_smooth_obs] = downsample_data(data_t, hours(3), v_sph_smooth_obs);
 
-fig = figure(2); clf;
+fig = figure(1); clf;
 fig.Position(1) = 250;
 fig.Position(3:4) = Config.get_figure_size(2);
 ax1 = axes(fig, 'Position', [0.07, 0.56, 0.9, 0.40]);
@@ -83,7 +83,7 @@ if config.export_image
 end
 
 %% Spectrum Analysis (FFT + MUSIC)
-fig = figure(3); clf;
+fig = figure(2); clf;
 fig.Position(1:2) = [50, 50];
 fig.Position(3:4) = Config.FIG_SIZE;
 ax = axes(fig, 'Position', [0.07, 0.1, 0.9, 0.85]);

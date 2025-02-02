@@ -143,7 +143,7 @@
 
 [1] 维基百科 [回归年 (Tropical Year)](https://en.wikipedia.org/wiki/Tropical_year)
 
-[2] 藏书网 [中国古代的天文与历法](中国古代的天文与历法)
+[2] 藏书网 [中国古代的天文与历法](https://www.99csw.com/book/4790/index.htm)
 
 [3] 中国科学技术大学科技史与科技考古系 [科技史讲座一：中国古代历法概说（报告人：陈美东）](https://hsta.ustc.edu.cn/2016/0805/c34398a21213/pagem.htm)
 

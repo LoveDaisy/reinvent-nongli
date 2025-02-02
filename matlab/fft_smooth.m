@@ -26,7 +26,7 @@ y_lin = polyval(polyfit(1:length(val), val, 1), (1:length(val))');
 tmp_fft = fft(val - y_lin);
 
 % Take the first half of the FFT
-tmp_fft = tmp_fft(1:ceil(length(tmp_fft)/2));
+tmp_fft = tmp_fft(1:ceil((length(tmp_fft)-1)/2)+1);
 tmp_fft_period = (max(t) - min(t)) ./ ((1:length(tmp_fft))' - 1);
 
 % Remove components with power less than the threshold
@@ -41,7 +41,7 @@ end
 
 % Reconstruct the signal
 if mod(length(val), 2) == 0
-    val_smooth = real(ifft([tmp_fft; conj(wrev(tmp_fft(2:end-1)))])) + y_li;
+    val_smooth = real(ifft([tmp_fft; conj(wrev(tmp_fft(2:end-1)))])) + y_lin;
 else
     val_smooth = real(ifft([tmp_fft; conj(wrev(tmp_fft(2:end)))])) + y_lin;
 end

@@ -150,7 +150,7 @@
 
 上一篇: [重新发明农历 (2) - 测算回归年长度](./Reinvent%20Nongli%20Ch2%20-%20Measuring%20Tropical%20Year.md)
 
-下一篇: 重新发明农历 (4) - 天体运动复杂性
+下一篇: [重新发明农历 (4) - 天体运动复杂性](./Reinvent%20Nongli%20Ch4%20-%20Complex%20Motion.md)
 
 ## 参考资料
 
