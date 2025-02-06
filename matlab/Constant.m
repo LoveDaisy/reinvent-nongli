@@ -1,0 +1,11 @@
+classdef Constant
+properties (Constant)
+    T_TROPICAL_YEAR = 365.242190;
+
+    T_SYNODIC_MONTH = 29.530589;
+    T_ANOMALISTIC_MONTH = 27.554550;
+    T_TROPICAL_MONTH = 27.321582;
+    T_SIDEREAL_MONTH = 27.321662;
+    T_DRACNOTIC_MONTH = 27.212221;
+end
+end

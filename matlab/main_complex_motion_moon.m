@@ -24,12 +24,7 @@ data_sel = (interp1(sun_data.("Date and Time"), sun_alt, moon_data.("Date and Ti
 clear sun_data sun_alt moon_alt moon_phase;
 
 % Reference full data
-data_t = moon_data.("Date and Time");
-fprintf('Converting moon RA and Dec...')
-data_RA = convert_hms_str_to_degree(moon_data.("RA (J2000)"));
-data_Dec = convert_dms_str_to_degree(moon_data.("Dec (J2000)"));
-fprintf('done.\n');
-data_RA = rad2deg(unwrap(deg2rad(data_RA)));
+[data_t, data_RA, data_Dec] = get_path_data(moon_data);
 
 %% Apparent Speed
 % Compute velocity

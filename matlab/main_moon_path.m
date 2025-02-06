@@ -10,12 +10,7 @@ t_end = datetime('2025-01-01 00:00:00');
 moon_data = moon_eph_data(moon_eph_data.("Date and Time") >= t_start & moon_eph_data.("Date and Time") <= t_end,:);
 
 % Reference full data
-data_t = moon_data.("Date and Time");
-fprintf('Converting moon RA and Dec...')
-data_RA = convert_hms_str_to_degree(moon_data.("RA (J2000)"));
-data_Dec = convert_dms_str_to_degree(moon_data.("Dec (J2000)"));
-fprintf('done.\n');
-data_RA = rad2deg(unwrap(deg2rad(data_RA)));
+[data_t, data_RA, data_Dec] = get_path_data(moon_data);
 
 data_RA_smooth = fft_smooth(data_t, data_RA, 'PeriodRange', hours([5, 30]));
 data_Dec_smooth = fft_smooth(data_t, data_Dec, 'PeriodRange', hours([5, 30]));

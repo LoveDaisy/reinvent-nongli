@@ -10,12 +10,7 @@ t_end = datetime('2025-01-01 00:00:00');
 sun_data = sun_eph_data(sun_eph_data.("Date and Time") >= t_start & sun_eph_data.("Date and Time") <= t_end,:);
 
 % Reference full data
-data_t = sun_data.("Date and Time");
-fprintf('Converting sun RA and Dec...')
-data_RA = convert_hms_str_to_degree(sun_data.("RA (J2000)"));
-data_Dec = convert_dms_str_to_degree(sun_data.("Dec (J2000)"));
-fprintf('done.\n');
-data_RA = rad2deg(unwrap(deg2rad(data_RA)));
+[data_t, data_RA, data_Dec] = get_path_data(sun_data);
 
 %%
 % Single path
