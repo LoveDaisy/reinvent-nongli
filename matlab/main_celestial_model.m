@@ -14,7 +14,7 @@ t0 = datetime('2019-12-26 14:08:15');   % eclipse time
 
 %% Ground truth
 t_range = [datetime('2019-01-01 00:00:00'), datetime('2021-09-20 00:00:00')];
-dt = minutes(10);
+dt = minutes(60);
 t = (t_range(1):dt:t_range(2))';
 
 moon_data = moon_eph_data(moon_eph_data.("Date and Time") >= t_range(1) & moon_eph_data.("Date and Time") <= t_range(2),:);
@@ -42,7 +42,7 @@ end
 clear tmp_xm locs;
 
 %% Zero-order approximation
-[sun_lon0, moon_lon0] = fit_model0(t, huangdao_axes, baidao_axes, dist_sun_m(oon_gt, ...
+[sun_lon0, moon_lon0] = fit_model0(t, huangdao_axes, baidao_axes, sun_xyz_gt, moon_xyz_gt, ...
     'InitialGuess', [275, 275]);
 [sun_xyz_0, moon_xyz_0] = sun_moon_model0(t, huangdao_axes, baidao_axes, sun_lon0, moon_lon0);
 dist_sun_moon_0 = acosd(dot(sun_xyz_0, moon_xyz_0, 2));
@@ -56,7 +56,7 @@ end
 clear tmp_xm locs;
 
 %% First-order approximation
-[sun_param1, moon_param1] = fit_model1(t, huangdao_axes, baidao_axes, dist_sun_moon_gt, ...
+[sun_param1, moon_param1] = fit_model1(t, huangdao_axes, baidao_axes, sun_xyz_gt, moon_xyz_gt, ...
     'InitialGuess', [0.035, 0, 275, 1.3, 0, 275]);
 [sun_xyz_1, moon_xyz_1] = sun_moon_model1(t, huangdao_axes, baidao_axes, sun_param1, moon_param1);
 dist_sun_moon_1 = acosd(dot(sun_xyz_1, moon_xyz_1, 2));

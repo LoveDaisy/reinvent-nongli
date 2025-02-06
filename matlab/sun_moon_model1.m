@@ -38,7 +38,7 @@ moon_A = moon_param(1);
 moon_B = moon_param(2);
 moon_lon0 = moon_param(3);
 moon_t = (t - t(1)) / days(Constant.T_TROPICAL_MONTH);
-moon_lon = moon_A * Constant.T_ANOMALISTIC_MONTH / pi * sin(pi*moon_t) .* ...
+moon_lon = moon_A * Constant.T_TROPICAL_MONTH / pi * sin(pi*moon_t) .* ...
     sin(pi*moon_t + deg2rad(moon_B)) + 360 * moon_t + moon_lon0;
 moon_lat = zeros(size(moon_lon));
 [x, y, z] = sph2cart(deg2rad(moon_lon), deg2rad(moon_lat), 1);
