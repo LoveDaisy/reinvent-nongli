@@ -33,12 +33,14 @@ fprintf('  phase 3...\n');
 x = fminsearch(@(x)err_fun(x, t, huangdao_axes, baidao_axes, sun_xyz, moon_xyz), x0, optim_options);
 fprintf('done.\n');
 x([2, 3, 5, 6]) = mod(x([2, 3, 5, 6]), 360);
-sun_param = x(1:3);
-moon_param = x(4:6);
+sun_param = struct('A', x(1), 'B', x(2), 'lon0', x(3));
+moon_param = struct('A', x(4), 'B', x(5), 'lon0', x(6));
 end
 
 function e = err_fun(x, t, huangdao_axes, baidao_axes, sun_xyz_gt, moon_xyz_gt)
-[sun_xyz, moon_xyz] = sun_moon_model1(t, huangdao_axes, baidao_axes, x(1:3), x(4:6));
+sun_param = struct('A', x(1), 'B', x(2), 'lon0', x(3));
+moon_param = struct('A', x(4), 'B', x(5), 'lon0', x(6));
+[sun_xyz, moon_xyz] = sun_moon_model1(t, huangdao_axes, baidao_axes, sun_param, moon_param);
 e_sun = mean(acosd(dot(sun_xyz, sun_xyz_gt, 2)).^2);
 e_moon = mean(acosd(dot(moon_xyz, moon_xyz_gt, 2)).^2);
 e = e_sun + e_moon;

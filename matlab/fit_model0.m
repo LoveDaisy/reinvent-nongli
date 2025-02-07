@@ -1,4 +1,4 @@
-function [sun_lon0, moon_lon0] = fit_model0(t, huangdao_axes, baidao_axes, sun_xyz, moon_xyz, varargin)
+function [sun_param, moon_param] = fit_model0(t, huangdao_axes, baidao_axes, sun_xyz, moon_xyz, varargin)
 % INPUTS:
 %   t:                  datetime array
 %   huangdao_axes:      3*3 matrix, axes of Huangdao frame. Each column is a basis vector.
@@ -21,12 +21,14 @@ x0 = p.Results.InitialGuess;
 optim_options = optimset('Display', 'off');
 x = fminsearch(@(x)err_fun(x, t, huangdao_axes, baidao_axes, sun_xyz, moon_xyz), x0, optim_options);
 fprintf('done.\n');
-sun_lon0 = x(1);
-moon_lon0 = x(2);
+sun_param = struct('lon0', x(1));
+moon_param = struct('lon0', x(2));
 end
 
 function e = err_fun(x, t, huangdao_axes, baidao_axes, sun_xyz_gt, moon_xyz_gt)
-[sun_xyz, moon_xyz] = sun_moon_model0(t, huangdao_axes, baidao_axes, x(1), x(2));
+sun_param = struct('lon0', x(1));
+moon_param = struct('lon0', x(2));
+[sun_xyz, moon_xyz] = sun_moon_model0(t, huangdao_axes, baidao_axes, sun_param, moon_param);
 e_sun = mean(acosd(dot(sun_xyz, sun_xyz_gt, 2)).^2);
 e_moon = mean(acosd(dot(moon_xyz, moon_xyz_gt, 2)).^2);
 e = e_sun + e_moon;

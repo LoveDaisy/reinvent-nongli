@@ -42,11 +42,11 @@ end
 clear tmp_xm locs;
 
 %% Zero-order approximation
-[sun_lon0, moon_lon0] = fit_model0(t, huangdao_axes, baidao_axes, sun_xyz_gt, moon_xyz_gt, ...
+[sun_param_0, moon_param_0] = fit_model0(t, huangdao_axes, baidao_axes, sun_xyz_gt, moon_xyz_gt, ...
     'InitialGuess', [275, 275]);
-[sun_xyz_0, moon_xyz_0] = sun_moon_model0(t, huangdao_axes, baidao_axes, sun_lon0, moon_lon0);
+[sun_xyz_0, moon_xyz_0] = sun_moon_model0(t, huangdao_axes, baidao_axes, sun_param_0, moon_param_0);
 dist_sun_moon_0 = acosd(dot(sun_xyz_0, moon_xyz_0, 2));
-% Find the valleys
+% Find the time of Shuo
 [~, locs] = findpeaks(-dist_sun_moon_0, 'MinPeakDistance', 10);
 t_shuo_approx_0 = t(locs);
 for i = 1:length(locs)
@@ -56,11 +56,11 @@ end
 clear tmp_xm locs;
 
 %% First-order approximation
-[sun_param1, moon_param1] = fit_model1(t, huangdao_axes, baidao_axes, sun_xyz_gt, moon_xyz_gt, ...
-    'InitialGuess', [0.035, 0, 275, 1.3, 0, 275]);
-[sun_xyz_1, moon_xyz_1] = sun_moon_model1(t, huangdao_axes, baidao_axes, sun_param1, moon_param1);
+[sun_param_1, moon_param_1] = fit_model1(t, huangdao_axes, baidao_axes, sun_xyz_gt, moon_xyz_gt, ...
+    'InitialGuess', [0.035, 0, sun_param_0.lon0, 1.3, 0, moon_param_0.lon0]);
+[sun_xyz_1, moon_xyz_1] = sun_moon_model1(t, huangdao_axes, baidao_axes, sun_param_1, moon_param_1);
 dist_sun_moon_1 = acosd(dot(sun_xyz_1, moon_xyz_1, 2));
-% Find the valleys
+% Find the time of Shuo
 [~, locs] = findpeaks(-dist_sun_moon_1, 'MinPeakDistance', 10);
 t_shuo_approx_1 = t(locs);
 for i = 1:length(locs)
