@@ -6,33 +6,36 @@ function [sun_param, moon_param] = fit_model1(t, huangdao_axes, baidao_axes, sun
 %   sun_xyz:            Nx3 matrix, ground truth of the position of the sun in Cartesian coordinates.
 %   moon_xyz:           Nx3 matrix, ground truth of the position of the moon in Cartesian coordinates.
 % OPTIONALS:
-%   'InitialGuess':     1*6 vector, initial guess of the parameters of the sun and the moon.
-%                       Default: [0.035, 0, 0, 1.3, 0, 0]
+%   'InitialSunParam':  1*3 vector, initial guess of the parameters of the sun.
+%                       Default: [0.035, 0, 0]
+%   'InitialMoonParam': 1*3 vector, initial guess of the parameters of the moon.
+%                       Default: [1.3, 0, 0]
 
 % Parse optional arguments
 p = inputParser;
-addParameter(p, 'InitialGuess', [0.035, 0, 0, 1.3, 0, 0], @isnumeric);
+addParameter(p, 'InitialSunParam', [0.035, 0, 0], @isnumeric);
+addParameter(p, 'InitialMoonParam', [1.3, 0, 0], @isnumeric);
 parse(p, varargin{:});
 
 % Fit the first-order model
 fprintf('Fitting the first-order model...\n');
-x0 = p.Results.InitialGuess;
+x0 = [p.Results.InitialSunParam, p.Results.InitialMoonParam];
 optim_options = optimset('Display', 'off');
 % First we fix x(1:2) and x(4:5) and optimize x(3) and x(6)
 fprintf('  phase 1...\n');
 x = fminsearch(@(x)err_fun([x0(1:2), x(1), x0(4:5), x(2)], t, huangdao_axes, baidao_axes, sun_xyz, moon_xyz), ...
-    x0([3, 6]), optim_options);
-x0([3, 6]) = x;
-% Then we optimize x([2, 3, 5, 6]) and fix x(1) and x(4)
+    x0([3,6]), optim_options);
+x0([3,6]) = x;
+% Then we optimize x([2,3,5,6]) and fix x([1,4])
 fprintf('  phase 2...\n');
 x = fminsearch(@(x)err_fun([x0(1), x(1:2), x0(4), x(3:4)], t, huangdao_axes, baidao_axes, sun_xyz, moon_xyz), ...
-    x0([2, 3, 5, 6]), optim_options);
-x0([2, 3, 5, 6]) = x;
+    x0([2,3,5,6]), optim_options);
+x0([2,3,5,6]) = x;
 % Finally we optimize all parameters
 fprintf('  phase 3...\n');
 x = fminsearch(@(x)err_fun(x, t, huangdao_axes, baidao_axes, sun_xyz, moon_xyz), x0, optim_options);
 fprintf('done.\n');
-x([2, 3, 5, 6]) = mod(x([2, 3, 5, 6]), 360);
+x([2,3,5,6]) = mod(x([2,3,5,6]), 360);
 sun_param = struct('A', x(1), 'B', x(2), 'lon0', x(3));
 moon_param = struct('A', x(4), 'B', x(5), 'lon0', x(6));
 end

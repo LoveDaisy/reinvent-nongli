@@ -6,18 +6,18 @@ function [sun_param, moon_param] = fit_model0(t, huangdao_axes, baidao_axes, sun
 %   sun_xyz:            Nx3 matrix, ground truth of the position of the sun in Cartesian coordinates.
 %   moon_xyz:           Nx3 matrix, ground truth of the position of the moon in Cartesian coordinates.
 % OPTIONALS:
-%   'InitialGuess':     1*2 vector, initial guess of the longitudes of the sun and the moon. Default: [0, 0]
+%   'InitialSunParam':  scalar, initial guess of the longitudes of the sun. Default: 0.
+%   'InitialMoonParam': scalar, initial guess of the longitudes of the moon. Default: 0.
 
 % Parse optional arguments
 p = inputParser;
-addParameter(p, 'InitialGuess', [0, 0], @isnumeric);
-addParameter(p, 'SunMoonDist', [], @isnumeric);
-addParameter(p, 'SunMoonDistW', 1, @isnumeric);
+addParameter(p, 'InitialSunParam', 0, @isnumeric);
+addParameter(p, 'InitialMoonParam', 0, @isnumeric);
 parse(p, varargin{:});
 
 % Fit the zero-order model
 fprintf('Fitting the zero-order model...');
-x0 = p.Results.InitialGuess;
+x0 = [p.Results.InitialSunParam, p.Results.InitialMoonParam];
 optim_options = optimset('Display', 'off');
 x = fminsearch(@(x)err_fun(x, t, huangdao_axes, baidao_axes, sun_xyz, moon_xyz), x0, optim_options);
 fprintf('done.\n');
