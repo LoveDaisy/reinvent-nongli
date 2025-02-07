@@ -7,10 +7,9 @@ sun_eph_data = read_data('ephemeris-sun');
 
 t_start = datetime('2020-01-01 00:00:00');
 t_end = datetime('2025-01-01 00:00:00');
-sun_data = sun_eph_data(sun_eph_data.("Date and Time") >= t_start & sun_eph_data.("Date and Time") <= t_end,:);
 
 % Reference full data
-[data_t, data_RA, data_Dec] = get_path_data(sun_data);
+[data_t, data_RA, data_Dec] = get_path_data(sun_eph_data, 'TimeRange', [t_start, t_end]);
 
 %%
 % Single path

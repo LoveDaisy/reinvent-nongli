@@ -17,19 +17,13 @@ t_range = [datetime('2019-01-01 00:00:00'), datetime('2021-09-20 00:00:00')];
 dt = minutes(60);
 t = (t_range(1):dt:t_range(2))';
 
-moon_data = moon_eph_data(moon_eph_data.("Date and Time") >= t_range(1) & moon_eph_data.("Date and Time") <= t_range(2),:);
-sun_data = sun_eph_data(sun_eph_data.("Date and Time") >= t_range(1) & sun_eph_data.("Date and Time") <= t_range(2),:);
-[moon_t, moon_RA, moon_Dec] = get_path_data(moon_data);
-moon_RA = interp1(moon_t, moon_RA, t, 'spline');
-moon_Dec = interp1(moon_t, moon_Dec, t, 'spline');
-[sun_t, sun_RA, sun_Dec] = get_path_data(sun_data);
-sun_RA = interp1(sun_t, sun_RA, t, 'spline');
-sun_Dec = interp1(sun_t, sun_Dec, t, 'spline');
+[~, moon_RA, moon_Dec] = get_path_data(moon_eph_data, 'TimeRange', t_range, 'SampleT', t);
+[~, sun_RA, sun_Dec] = get_path_data(sun_eph_data, 'TimeRange', t_range, 'SampleT', t);
 [x, y, z] = sph2cart(deg2rad(moon_RA), deg2rad(moon_Dec), 1);
 moon_xyz_gt = [x, y, z];
 [x, y, z] = sph2cart(deg2rad(sun_RA), deg2rad(sun_Dec), 1);
 sun_xyz_gt = [x, y, z];
-clear x y z moon_t moon_RA moon_Dec sun_t sun_RA sun_Dec;
+clear x y z moon_RA moon_Dec sun_RA sun_Dec;
 
 [t_shuo_gt, t_wang_gt] = find_shuowang_time(t, sun_xyz_gt, moon_xyz_gt);
 

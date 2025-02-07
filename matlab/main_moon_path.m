@@ -7,10 +7,9 @@ moon_eph_data = read_data('ephemeris-moon');
 
 t_start = datetime('2020-01-01 00:00:00');
 t_end = datetime('2025-01-01 00:00:00');
-moon_data = moon_eph_data(moon_eph_data.("Date and Time") >= t_start & moon_eph_data.("Date and Time") <= t_end,:);
 
 % Reference full data
-[data_t, data_RA, data_Dec] = get_path_data(moon_data);
+[data_t, data_RA, data_Dec] = get_path_data(moon_eph_data, 'TimeRange', [t_start, t_end]);
 
 data_RA_smooth = fft_smooth(data_t, data_RA, 'PeriodRange', hours([5, 30]));
 data_Dec_smooth = fft_smooth(data_t, data_Dec, 'PeriodRange', hours([5, 30]));
