@@ -23,11 +23,13 @@ row_vec = size(val, 1) == 1;
 val = val(:);
 % Remove the linear trend
 y_lin = polyval(polyfit(1:length(val), val, 1), (1:length(val))');
-tmp_fft = fft(val - y_lin);
+val = val - y_lin;
+val = [wrev(val); val; wrev(val)];      % Mirror the FFT to avoid the edge effect
+tmp_fft = fft(val);
 
 % Take the first half of the FFT
 tmp_fft = tmp_fft(1:ceil((length(tmp_fft)-1)/2)+1);
-tmp_fft_period = (max(t) - min(t)) ./ ((1:length(tmp_fft))' - 1);
+tmp_fft_period = (max(t) - min(t)) ./ ((1:length(tmp_fft))' - 1) * 3;
 
 % Remove components with power less than the threshold
 peak_power = max(abs(tmp_fft));
@@ -40,11 +42,15 @@ if ~isempty(p.Results.PeriodRanges)
 end
 
 % Reconstruct the signal
-if mod(length(val), 2) == 0
-    val_smooth = real(ifft([tmp_fft; conj(wrev(tmp_fft(2:end-1)))])) + y_lin;
+val_len = length(val);
+if mod(val_len, 2) == 0
+    val_smooth = real(ifft([tmp_fft; conj(wrev(tmp_fft(2:end-1)))]));
 else
-    val_smooth = real(ifft([tmp_fft; conj(wrev(tmp_fft(2:end)))])) + y_lin;
+    val_smooth = real(ifft([tmp_fft; conj(wrev(tmp_fft(2:end)))]));
 end
+val_len = length(val)/3;
+val_smooth = val_smooth((1:val_len)+val_len);
+val_smooth = val_smooth + y_lin;
 if row_vec
     val_smooth = val_smooth';
 end

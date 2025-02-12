@@ -6,7 +6,7 @@ M = xyz' * xyz;
 [u, ~, ~] = svd(M);
 z0 = u(:, 3);
 
-% Find the new Baidao axes frame.
+% Find the new axes frame.
 x0 = cross(z0, [0;0;1]);
 x0 = x0 / norm(x0);
 if x0(1) < 0

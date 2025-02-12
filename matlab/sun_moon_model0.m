@@ -24,7 +24,9 @@ if strcmpi(p.Results.OutputFormat, 'Spherical')
     sun_pos = [sun_lon, sun_lat];
 end
 
-moon_lon = moon_param.lon0 + 360 * (t - t(1)) ./ days(Constant.T_TROPICAL_MONTH);
+% T_moon = Constant.T_TROPICAL_MONTH;
+T_moon = 1/(1/Constant.T_SYNODIC_MONTH + 1/Constant.T_TROPICAL_YEAR);
+moon_lon = moon_param.lon0 + 360 * (t - t(1)) ./ days(T_moon);
 moon_lat = zeros(size(moon_lon));
 [x, y, z] = sph2cart(deg2rad(moon_lon), deg2rad(moon_lat), 1);
 moon_pos = [x, y, z] * bd_axes';
