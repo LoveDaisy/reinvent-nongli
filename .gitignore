@@ -31,3 +31,5 @@ output/
 *.xlsx
 *.csv
 !requirements.txt 
+# Local agent scratchpad
+scratchpad/
