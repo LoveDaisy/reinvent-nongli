@@ -33,3 +33,6 @@ output/
 !requirements.txt 
 # Local agent scratchpad
 scratchpad/
+
+# macOS metadata
+.DS_Store

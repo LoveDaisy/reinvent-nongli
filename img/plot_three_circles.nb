@@ -22,8 +22,7 @@ Cell[BoxData[
  RowBox[{
   RowBox[{
   "SetDirectory", "[", 
-   "\"\</Users/zhangjiajie/Documents/Side Projects/\:65e5\:6708\:8fd0\:884c\
-\:4e0e\:5386\:6cd5/img\>\"", "]"}], ";"}]], "Input",
+   RowBox[{"NotebookDirectory", "[", "]"}], "]"}], ";"}]], "Input",
  CellChangeTimes->{{3.948005334873094*^9, 3.948005374051661*^9}},
  CellLabel->"In[1]:=",ExpressionUUID->"7bc072b2-576c-4613-8706-11511a534bd0"],
 
